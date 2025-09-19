@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test de Connexion UBR</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test { margin: 20px 0; padding: 20px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>Test de Connexion UBR</h1>
+    
+    <div class="test">
+        <h2>Test de Connexion Backend</h2>
+        <button onclick="testBackend()">Tester le Backend</button>
+        <div id="backend-result"></div>
+    </div>
+    
+    <div class="test">
+        <h2>Test de Connexion Frontend</h2>
+        <button onclick="testFrontend()">Tester le Frontend</button>
+        <div id="frontend-result"></div>
+    </div>
+
+    <script>
+        async function testBackend() {
+            const resultDiv = document.getElementById('backend-result');
+            resultDiv.innerHTML = '<p>Test en cours...</p>';
+            
+            try {
+                console.log('Test de connexion à http://localhost:8000/api/login');
+                
+                const response = await fetch('http://localhost:8000/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email: 'marie@example.com',
+                        password: 'password123'
+                    })
+                });
+                
+                console.log('Réponse reçue:', response);
+                
+                const data = await response.json();
+                console.log('Données:', data);
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ Backend fonctionne</h3>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h3>❌ Erreur Backend</h3>
+                            <pre>${JSON.stringify(data, null, 2)}</pre>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Erreur:', error);
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Erreur de connexion</h3>
+                        <p><strong>Erreur:</strong> ${error.message}</p>
+                        <p><strong>Type:</strong> ${error.name}</p>
+                        <p><strong>Vérifiez:</strong></p>
+                        <ul>
+                            <li>Le serveur Laravel est-il démarré ? (php artisan serve)</li>
+                            <li>Le port 8000 est-il libre ?</li>
+                            <li>La base de données est-elle configurée ?</li>
+                        </ul>
+                    </div>
+                `;
+            }
+        }
+        
+        async function testFrontend() {
+            const resultDiv = document.getElementById('frontend-result');
+            resultDiv.innerHTML = '<p>Test en cours...</p>';
+            
+            try {
+                // Test de la page de connexion
+                const response = await fetch('login.html');
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = `
+                        <div class="success">
+                            <h3>✅ Frontend accessible</h3>
+                            <p>La page de connexion est accessible</p>
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="error">
+                            <h3>❌ Erreur Frontend</h3>
+                            <p>Code de statut: ${response.status}</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="error">
+                        <h3>❌ Erreur Frontend</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            }
+        }
+    </script>
+</body>
+</html>
